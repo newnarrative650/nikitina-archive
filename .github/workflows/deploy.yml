@@ -1,0 +1,34 @@
+# Выкладка сайта на виртуальный хостинг REG.RU по FTP при каждом push в main.
+# Нужны секреты репозитория: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
+# Папку на хостинге можно поменять переменной репозитория FTP_DIR
+# (по умолчанию www/nikitina-ep.ru/).
+name: Deploy to REG.RU
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload by FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ vars.FTP_DIR || 'www/nikitina-ep.ru/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
+            .nojekyll
